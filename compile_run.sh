@@ -26,10 +26,10 @@ if [ "$filname" == "all" ]; then
             echo -e "\033[0;32mRunning day $i\033[0m"
             ./compile_run.sh $year $i $testMode
         fi
-        if [ -f "./$year/$i.ts" ]; then
+        if [ -f "./$year/$i/main.ts" ]; then
             echo ""
             echo -e "\033[0;32mRunning day $i\033[0m"
-            ts-node ./$year/$i.ts
+            ./compile_run.sh $year $i $testMode
         fi
     done
     exit 0

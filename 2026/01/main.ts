@@ -24,8 +24,8 @@ export class Day01 extends Main {
         return sorted.slice(0, 3).reduce((acc, curr) => acc * parseInt(curr.line), 1);
     }
 }
-const day = new Day01();
+const { solution1, solution2 } = new Day01().solve();
 console.log({
-    solution1: day.solve().solution1,
-    solution2: day.solve().solution2,
+    solution1,
+    solution2,
 });
