@@ -26,12 +26,19 @@ if [ "$filname" == "all" ]; then
             echo -e "\033[0;32mRunning day $i\033[0m"
             ./compile_run.sh $year $i $testMode
         fi
+        if [ -f "./$year/$i.ts" ]; then
+            echo ""
+            echo -e "\033[0;32mRunning day $i\033[0m"
+            ts-node ./$year/$i.ts
+        fi
     done
     exit 0
 fi
 
 file="${year}/${filname}.cpp"
+filets="${year}/${filname}/main.ts"
 inputFile="./${year}/inputs/${filname}"
+
 
 if [ "$testMode" == "test" ]; then
     inputFile="${inputFile}_test"
@@ -44,9 +51,21 @@ if [ ! -f "$inputFile" ]; then
     exit 1
 fi
 
-if [ ! -f "$file" ]; then
-    echo "File not found: $file"
+if [[ ! -f "$file" && ! -f "$filets" ]]; then
+    echo "File not found: $file or $filets"
     exit 1
 fi
 
-g++ ./$file ./Util.cpp -o run.o && time ./run.o $inputFile $testMode
+if [ -f "$file" ]; then
+    g++ ./$file ./Util.cpp -o run.o && time ./run.o $inputFile $testMode
+fi
+if [ -f "$filets" ]; then
+    # Main reads input.txt / exemple.txt from the day directory
+    dayDir="${year}/${filname}"
+    if [ "$testMode" == "test" ]; then
+        ln -sf "../inputs/${filname}_test.txt" "$dayDir/exemple.txt"
+    else
+        ln -sf "../inputs/${filname}.txt" "$dayDir/input.txt"
+    fi
+    (cd "$dayDir" && npx -y tsx main.ts $testMode)
+fi
