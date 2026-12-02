@@ -37,7 +37,7 @@ fi
 
 file="${year}/${filname}.cpp"
 filets="${year}/${filname}/main.ts"
-inputFile="./${year}/inputs/${filname}"
+inputFile="${year}/${filname}/input"
 
 
 if [ "$testMode" == "test" ]; then
@@ -62,10 +62,5 @@ fi
 if [ -f "$filets" ]; then
     # Main reads input.txt / exemple.txt from the day directory
     dayDir="${year}/${filname}"
-    if [ "$testMode" == "test" ]; then
-        ln -sf "../inputs/${filname}_test.txt" "$dayDir/exemple.txt"
-    else
-        ln -sf "../inputs/${filname}.txt" "$dayDir/input.txt"
-    fi
     (cd "$dayDir" && npx -y tsx main.ts $testMode)
 fi
