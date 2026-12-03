@@ -13,15 +13,31 @@ export class Position {
     constructor(public x: number, public y: number) {
     }
 
-    getAdjacentInLimits(direction: Direction, limitX: number, limitY: number) : Position | null {
+    getAdjacentInLimits(direction: Direction, limitX: number, limitY: number): Position | null {
         const nextPosition = this.getAdjacent(direction);
-        if(nextPosition.x < 0 || nextPosition.x >= limitX || nextPosition.y < 0 || nextPosition.y >= limitY) {
+        if (nextPosition.x < 0 || nextPosition.x >= limitX || nextPosition.y < 0 || nextPosition.y >= limitY) {
             return null;
         }
         return nextPosition;
     }
 
-    getAdjacent(direction: Direction) : Position {
+    addDirection(direction: Direction, length: number): Position {
+        let position = new Position(this.x, this.y);
+        for (let x = 0; x < length; x++) {
+            position = position.getAdjacent(direction)
+        }
+
+        this.x = position.x
+        this.y = position.y
+
+        return this;
+    }
+
+    clone(): Position {
+        return new Position(this.x, this.y)
+    }
+
+    getAdjacent(direction: Direction): Position {
         switch (direction) {
             case Direction.RIGHT:
                 return new Position(this.x + 1, this.y);
@@ -42,7 +58,7 @@ export class Position {
         }
     }
 
-    toString() : string {
+    toString(): string {
         return "(" + this.x + "," + this.y + ")";
     }
 }
@@ -62,8 +78,8 @@ export class Grid {
         this.nbRotations = 0;
     }
 
-    get(position: Position) : string | null {
-        if(position.x < 0 || position.x >= this.limitX || position.y < 0 || position.y >= this.limitY) {
+    get(position: Position): string | null {
+        if (position.x < 0 || position.x >= this.limitX || position.y < 0 || position.y >= this.limitY) {
             return null;
         }
         return this.grid[position.y][position.x];
@@ -74,13 +90,13 @@ export class Grid {
     }
 
     setCharAt(position: Position, char: string | null) {
-        if(char === null) {
+        if (char === null) {
             return;
         }
         this.grid[position.y][position.x] = char;
     }
 
-    getPosition() : Position {
+    getPosition(): Position {
         return this.currentPosition;
     }
 
@@ -88,26 +104,26 @@ export class Grid {
         this.grid[this.currentPosition.y][this.currentPosition.x] = char;
     }
 
-    getCurrentChar() : string {
+    getCurrentChar(): string {
         return this.grid[this.currentPosition.y][this.currentPosition.x];
     }
 
-    getAdjacentPositions(directions: Direction[]) : Position[] {
+    getAdjacentPositions(directions: Direction[]): Position[] {
         return directions.map(direction => this.currentPosition.getAdjacentInLimits(direction, this.limitX, this.limitY)).filter(position => position !== null);
     }
 
-    getWidth() : number {
+    getWidth(): number {
         return this.grid[0]?.length ?? 0;
     }
 
-    getHeight() : number {
+    getHeight(): number {
         return this.grid.length;
     }
 
-    move(direction: Direction, steps: number = 1) : boolean {
-        for(let i = 0; i < steps; i++) {
+    move(direction: Direction, steps: number = 1): boolean {
+        for (let i = 0; i < steps; i++) {
             const nextPosition = this.currentPosition.getAdjacentInLimits(direction, this.limitX, this.limitY);
-            if(nextPosition === null) {
+            if (nextPosition === null) {
                 return false;
             }
             this.currentPosition = nextPosition;
@@ -116,7 +132,7 @@ export class Grid {
     }
 
     moveToNextLine() {
-        if(!this.move(Direction.DOWN)) {
+        if (!this.move(Direction.DOWN)) {
             return false;
         }
         this.currentPosition = new Position(0, this.currentPosition.y);
@@ -124,7 +140,7 @@ export class Grid {
     }
 
     moveToPreviousLine() {
-        if(!this.move(Direction.UP)) {
+        if (!this.move(Direction.UP)) {
             return false;
         }
         this.currentPosition = new Position(this.limitX - 1, this.currentPosition.y);
@@ -137,10 +153,10 @@ export class Grid {
 
 
     merge(position: Position, grid: Grid, charMerged: string) {
-        for(let i = 0; i < grid.getHeight(); i++) {
-            for(let j = 0; j < grid.getWidth(); j++) {
+        for (let i = 0; i < grid.getHeight(); i++) {
+            for (let j = 0; j < grid.getWidth(); j++) {
                 const newPosition = new Position(position.x + j, position.y + i);
-                if(this.get(newPosition) === charMerged) {
+                if (this.get(newPosition) === charMerged) {
                     continue;
                 }
                 this.setCharAt(newPosition, grid.get(new Position(j, i)));
@@ -153,15 +169,15 @@ export class Grid {
         const height = this.grid.length;
         const width = this.grid[0]?.length ?? 0;
         const newGrid: string[][] = [];
-        
-        for(let j = 0; j < width; j++) {
+
+        for (let j = 0; j < width; j++) {
             const newLine: string[] = [];
-            for(let i = height - 1; i >= 0; i--) {
+            for (let i = height - 1; i >= 0; i--) {
                 newLine.push(this.grid[i][j]);
             }
             newGrid.push(newLine);
         }
-        
+
         this.grid = newGrid;
         this.limitX = newGrid[0]?.length ?? 0;
         this.limitY = newGrid.length;
@@ -178,13 +194,13 @@ export class Grid {
         });
     }
 
-    clone() : Grid {
+    clone(): Grid {
         return new Grid(this.grid.map(line => line.join('')));
     }
 
-    static fromWidthAndHeight(width: number, height: number) : Grid {
+    static fromWidthAndHeight(width: number, height: number): Grid {
         let rows: string[] = [];
-        for(let i = 0; i < height; i++) {
+        for (let i = 0; i < height; i++) {
             rows.push('.'.repeat(width));
         }
         return new Grid(rows);
