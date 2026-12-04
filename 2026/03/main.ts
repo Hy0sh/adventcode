@@ -12,7 +12,6 @@ export class Day03 extends Main {
     getNbSquares(a: Position, grid: Grid, allowDiagonal: boolean): number {
         let nbSquares = 0;
         for (let y = 1; a.y + y < grid.getHeight(); y++) {
-            // x = 0 is the axis-aligned square, x > 0 the tilted ones
             const maxX = allowDiagonal ? a.x : 0;
             for (let x = 0; x <= maxX; x++) {
                 const b = new Position(a.x - x, a.y + y);
