@@ -4,7 +4,7 @@ const testMode = process.argv[2] === 'test';
 
 export abstract class Main {
     protected lines: string[];
-    private hasDifferentExmpleInput: boolean = false;
+    protected hasDifferentExmpleInput: boolean = false;
     constructor() {
         try {
             fs.readFileSync('input_test.txt', 'utf8');
