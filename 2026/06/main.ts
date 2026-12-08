@@ -1,12 +1,6 @@
 import { Main } from '../../typescript/main.class';
 import { Position } from '../../typescript/geometry/grid.class';
 
-type Light = {
-    a: number,
-    b: number,
-    connections: number[]
-}
-
 export class Solve extends Main {
 
     private connections: Record<number, number[]> = {}

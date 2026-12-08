@@ -33,6 +33,13 @@ export class Position {
         return this;
     }
 
+    add(position: Position): Position {
+        return new Position(
+            this.x + position.x,
+            this.y + position.y
+        )
+    }
+
     distance(position: Position): Position {
         return new Position(
             this.x - position.x,
