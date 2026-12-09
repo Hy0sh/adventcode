@@ -1,12 +1,12 @@
 export enum Direction {
-    RIGHT,
-    LEFT,
-    UP,
-    DOWN,
-    UP_RIGHT,
-    UP_LEFT,
-    DOWN_RIGHT,
-    DOWN_LEFT,
+    RIGHT = 'RIGHT',
+    LEFT = 'LEFT',
+    UP = 'UP',
+    DOWN = 'DOWN',
+    UP_RIGHT = 'UP_RIGHT',
+    UP_LEFT = 'UP_LEFT',
+    DOWN_RIGHT = 'DOWN_RIGHT',
+    DOWN_LEFT = 'DOWN_LEFT',
 }
 
 export class Position {
@@ -47,6 +47,16 @@ export class Position {
         )
     }
 
+    getDirectionFrom(position: Position): Direction {
+        const dx = Math.sign(position.x - this.x);
+        const dy = Math.sign(position.y - this.y);
+        if (dx === 0 && dy === 0) throw new Error(`Same position: ${this}`);
+        if (dy === 0) return dx > 0 ? Direction.RIGHT : Direction.LEFT;
+        if (dx === 0) return dy > 0 ? Direction.DOWN : Direction.UP;
+        if (dy < 0) return dx > 0 ? Direction.UP_RIGHT : Direction.UP_LEFT;
+        return dx > 0 ? Direction.DOWN_RIGHT : Direction.DOWN_LEFT;
+    }
+
     clone(): Position {
         return new Position(this.x, this.y)
     }
@@ -80,8 +90,8 @@ export class Position {
 export class Grid {
     private grid: string[][];
     private currentPosition: Position;
-    private limitX: number;
-    private limitY: number;
+    public limitX: number;
+    public limitY: number;
     private nbRotations: number = 0;
 
     constructor(lines: string[]) {
