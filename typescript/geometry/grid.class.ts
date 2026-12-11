@@ -212,6 +212,17 @@ export class Grid {
         this.grid = this.grid.map(line => line.slice().reverse());
     }
 
+    cleanChar(char: string, newChar: string) {
+        for (let i = 0; i < this.getHeight(); i++) {
+            for (let j = 0; j < this.getWidth(); j++) {
+                const newPosition = new Position(j, i);
+                if (this.get(newPosition) === char) {
+                    this.setCharAt(newPosition, newChar)
+                }
+            }
+        }
+    }
+
     print() {
         this.grid.forEach(line => {
             console.log(line.join(''));
